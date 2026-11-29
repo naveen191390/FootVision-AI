@@ -1,0 +1,28 @@
+# Flutter
+.dart_tool/
+.packages
+.pub/
+build/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Uploaded videos
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Generated files
+backend/processed_frames/
+backend/detected_players/
+backend/runs/
+backend/performance_results/*.csv
+
+# Model weights
+backend/*.pt
+
+# IDE
+.vscode/
+.idea/
+.flutter-plugins-dependencies
