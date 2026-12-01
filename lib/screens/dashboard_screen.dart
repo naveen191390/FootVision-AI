@@ -1,33 +1,120 @@
 
 import 'package:flutter/material.dart';
-import 'upload_screen.dart';
 
-class DashboardScreen extends StatelessWidget {
+import 'upload_screen.dart';
+import 'history_screen.dart';
+import 'insights_screen.dart';
+import 'profile_screen.dart';
+
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
-  static const Color backgroundColor = Color(0xFF07140F);
-  static const Color cardColor = Color(0xFF12251B);
-  static const Color accentColor = Color(0xFF36D17C);
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  static const Color bg = Color(0xFF06130E);
+  static const Color green = Color(0xFF16E58A);
+  static const Color muted = Color(0xFF91A69A);
+
+  int selectedIndex = 0;
+
+  final List<Widget> screens = const [
+    HomeContent(),
+    HistoryScreen(),
+    UploadScreen(),
+    InsightsScreen(),
+    ProfileScreen(),
+  ];
+
+  void changeTab(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        backgroundColor: backgroundColor,
-        title: const Text(
-          'FootVision AI',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+      backgroundColor: bg,
+      body: IndexedStack(
+        index: selectedIndex,
+        children: screens,
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: const Color(0xFF0D2017),
+        type: BottomNavigationBarType.fixed,
+        currentIndex: selectedIndex,
+        selectedItemColor: green,
+        unselectedItemColor: muted,
+        selectedFontSize: 10,
+        unselectedFontSize: 10,
+        showUnselectedLabels: true,
+        onTap: changeTab,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Home',
           ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history),
+            label: 'History',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.analytics_outlined),
+            label: 'Analyse',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.bar_chart),
+            label: 'Insights',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class HomeContent extends StatelessWidget {
+  const HomeContent({super.key});
+
+  static const Color bg = Color(0xFF06130E);
+  static const Color card = Color(0xFF10231A);
+  static const Color green = Color(0xFF16E58A);
+  static const Color muted = Color(0xFF91A69A);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        backgroundColor: bg,
+        elevation: 0,
+        title: const Row(
+          children: [
+            Icon(Icons.sports_soccer, color: green, size: 27),
+            SizedBox(width: 9),
+            Text(
+              'FootVision AI',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 19,
+              ),
+            ),
+          ],
         ),
         actions: [
           IconButton(
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Notifications coming soon'),
+                  content: Text('No new notifications'),
                 ),
               );
             },
@@ -39,302 +126,221 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(width: 8),
         ],
       ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Welcome to FootVision!',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            const Text(
-              'Your football performance intelligence platform',
-              style: TextStyle(
-                color: Colors.white60,
-                fontSize: 14,
-              ),
-            ),
-
-            const SizedBox(height: 28),
-
-            const Text(
-              'Overview',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    Icons.sports_soccer,
-                    'Matches',
-                    '0',
-                  ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 25),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Hello, Coach 👋',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildStatCard(
-                    Icons.person,
-                    'Players',
-                    '0',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    Icons.analytics,
-                    'Analyses',
-                    '0',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildStatCard(
-                    Icons.video_library,
-                    'Videos',
-                    '0',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 30),
-
-            const Text(
-              'Quick Actions',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
               ),
-            ),
-
-            const SizedBox(height: 15),
-
-            _buildActionCard(
-              context,
-              Icons.upload_file,
-              'Upload Match Video',
-              'Select a football video for analysis',
-              () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const UploadScreen(),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 12),
-
-            _buildActionCard(
-              context,
-              Icons.people_alt,
-              'Player Analysis',
-              'Explore individual player performance',
-              () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Player Analysis coming soon'),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 12),
-
-            _buildActionCard(
-              context,
-              Icons.map,
-              'Tactical Analysis',
-              'View heatmaps and player movements',
-              () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Tactical Analysis coming soon'),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 30),
-
-            const Text(
-              'Recent Activity',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+              const SizedBox(height: 5),
+              const Text(
+                'Welcome to FootVision AI',
+                style: TextStyle(color: muted, fontSize: 13),
               ),
-            ),
+              const SizedBox(height: 25),
 
-            const SizedBox(height: 12),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: const Column(
+              Row(
                 children: [
-                  Icon(
-                    Icons.video_library_outlined,
-                    size: 40,
-                    color: accentColor,
-                  ),
-
-                  SizedBox(height: 10),
-
-                  Text(
-                    'No match activity yet',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: statCard(
+                      '0',
+                      'Matches\nAnalysed',
+                      Icons.play_circle_outline,
                     ),
                   ),
-
-                  SizedBox(height: 5),
-
-                  Text(
-                    'Upload your first match video to get started.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white60,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: statCard(
+                      '0',
+                      'Players\nTracked',
+                      Icons.groups_outlined,
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: statCard(
+                      '0',
+                      'Frames\nProcessed',
+                      Icons.layers_outlined,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: statCard(
+                      '0',
+                      'Total\nMovement (px)',
+                      Icons.query_stats,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const UploadScreen(),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: green,
+                    foregroundColor: Colors.black,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Analyse New Match',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 9),
+                      Icon(Icons.arrow_forward, size: 19),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 27),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Recent Analyses',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      // History tab is selected from bottom navigation.
+                    },
+                    child: const Text(
+                      'View All',
+                      style: TextStyle(
+                        color: green,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 30,
+                  horizontal: 18,
+                ),
+                decoration: BoxDecoration(
+                  color: card,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.05),
+                  ),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.video_library_outlined,
+                      color: green,
+                      size: 42,
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'No recent analyses',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Upload a match video to see your analysis here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildStatCard(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget statCard(String value, String title, IconData icon) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      height: 112,
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: cardColor,
+        color: card,
         borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.05),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Icon(
-            icon,
-            color: accentColor,
-            size: 28,
-          ),
-
-          const SizedBox(height: 15),
-
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 25,
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    height: 1.3,
+                  ),
+                ),
+              ],
             ),
           ),
-
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white60,
-            ),
-          ),
+          Icon(icon, color: green, size: 23),
         ],
-      ),
-    );
-  }
-
-  Widget _buildActionCard(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String subtitle,
-    VoidCallback onTap,
-  ) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(15),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: accentColor,
-              size: 30,
-            ),
-
-            const SizedBox(width: 15),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 5),
-
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const Icon(
-              Icons.arrow_forward_ios,
-              color: Colors.white54,
-              size: 16,
-            ),
-          ],
-        ),
       ),
     );
   }

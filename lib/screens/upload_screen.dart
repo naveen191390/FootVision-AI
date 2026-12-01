@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
+import 'player_analysis_screen.dart';
 
 class UploadScreen extends StatefulWidget {
   const UploadScreen({super.key});
@@ -167,6 +168,25 @@ class _UploadScreenState extends State<UploadScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        const SizedBox(height: 15),
+
+SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PlayerAnalysisScreen(
+            analysisResults: analysisResults,
+          ),
+        ),
+      );
+    },
+    icon: const Icon(Icons.analytics),
+    label: const Text('View Detailed Player Analysis'),
+  ),
+),
 
         const SizedBox(height: 15),
 
