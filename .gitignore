@@ -26,3 +26,4 @@ backend/*.pt
 .vscode/
 .idea/
 .flutter-plugins-dependencies
+backend/videos/argentina_france_final.mp4
