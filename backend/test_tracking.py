@@ -1,6 +1,7 @@
 
 import cv2
 from ultralytics import YOLO
+from collections import Counter
 
 model = YOLO("yolov8m.pt")
 
@@ -30,12 +31,13 @@ while frame_count < 300:
         break
 
     results = model.track(
-        frame,
-        persist=True,
-        tracker="bytetrack.yaml",
-        classes=[0],
-        conf=0.25,
-        verbose=False
+    frame,
+    persist=True,
+    tracker="bytetrack_custom.yaml",
+    classes=[0],
+    conf=0.25,
+    imgsz=960,
+    verbose=False
     )[0]
 
     if results.boxes.id is not None:
