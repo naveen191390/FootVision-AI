@@ -1,6 +1,5 @@
-
+import '../config/api_config.dart';
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -119,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse('http://127.0.0.1:5000/api/login'),
+        Uri.parse('${ApiConfig.baseUrl}/api/login'),
         headers: {
           'Content-Type': 'application/json',
         },
