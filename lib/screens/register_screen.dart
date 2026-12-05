@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../config/api_config.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -27,10 +28,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   static const Color background = Color(0xFF06110D);
   static const Color card = Color(0xFF102019);
 
-  // ==========================================
-  // DISPOSE CONTROLLERS
-  // ==========================================
-
   @override
   void dispose() {
     nameController.dispose();
@@ -40,10 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  // ==========================================
   // POPUP MESSAGE
-  // ==========================================
-
   void showMessage(String message) {
     showDialog(
       context: context,
@@ -58,10 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           title: const Row(
             children: [
-              Icon(
-                Icons.sports_soccer,
-                color: green,
-              ),
+              Icon(Icons.sports_soccer, color: green),
               SizedBox(width: 10),
               Text(
                 'FootVision AI',
@@ -82,9 +73,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text(
                 'OK',
                 style: TextStyle(
@@ -99,17 +88,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // ==========================================
   // REGISTER API
-  // ==========================================
-
   Future<void> register() async {
     final name = nameController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text;
     final confirmPassword = confirmPasswordController.text;
 
-    // Empty field validation
     if (name.isEmpty ||
         email.isEmpty ||
         password.isEmpty ||
@@ -118,22 +103,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    // Email validation
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-        .hasMatch(email)) {
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       showMessage('Please enter a valid email address.');
       return;
     }
 
-    // Password validation
     if (password.length < 6) {
-      showMessage(
-        'Password must contain at least 6 characters.',
-      );
+      showMessage('Password must contain at least 6 characters.');
       return;
     }
 
-    // Confirm password validation
     if (password != confirmPassword) {
       showMessage('Passwords do not match.');
       return;
@@ -146,67 +125,78 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      final response = await http.post(
-        Uri.parse('http://127.0.0.1:5000/api/register'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'name': name,
-          'email': email,
-          'password': password,
-        }),
-      );
+      final uri = Uri.parse('${ApiConfig.baseUrl}/api/register');
+
+      debugPrint('REGISTER URL: $uri');
+
+      final response = await http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({
+              'name': name,
+              'email': email,
+              'password': password,
+            }),
+          )
+          .timeout(const Duration(seconds: 60));
+
+      debugPrint('REGISTER STATUS: ${response.statusCode}');
+      debugPrint('REGISTER RESPONSE: ${response.body}');
 
       if (!mounted) return;
 
-      final result = jsonDecode(response.body);
+      dynamic result;
+
+      try {
+        result = jsonDecode(response.body);
+      } catch (_) {
+        result = null;
+      }
 
       setState(() {
         isLoading = false;
       });
+
+      final message = result is Map
+          ? result['message']?.toString()
+          : null;
 
       if (response.statusCode == 201) {
         showMessage(
-          result['message'] ?? 'Account created successfully!',
+          message ?? 'Account created successfully!',
         );
       } else {
         showMessage(
-          result['message'] ?? 'Registration failed.',
+          message ?? 'Registration failed. Status: ${response.statusCode}',
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('REGISTRATION ERROR: $e');
+      debugPrint('REGISTRATION STACK: $stackTrace');
+
       if (!mounted) return;
 
       setState(() {
         isLoading = false;
       });
 
-      showMessage(
-        'Cannot connect to server. Please check your backend.',
-      );
-
-      debugPrint('Registration error: $e');
+      showMessage('Registration error: $e');
     }
   }
 
-  // ==========================================
   // INPUT DECORATION
-  // ==========================================
-
   InputDecoration fieldDecoration(
     String hint,
     IconData icon,
   ) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Colors.white38,
-      ),
-      prefixIcon: Icon(
-        icon,
-        color: green,
-      ),
+      hintStyle: const TextStyle(color: Colors.white38),
+      prefixIcon: Icon(icon, color: green),
       filled: true,
       fillColor: card,
       contentPadding: const EdgeInsets.symmetric(
@@ -243,17 +233,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // ==========================================
   // BUILD UI
-  // ==========================================
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
       body: Stack(
         children: [
-          // BACKGROUND GLOW
           Positioned(
             top: -120,
             right: -100,
@@ -266,7 +252,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
           ),
-
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -275,30 +260,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   vertical: 25,
                 ),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 430,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 430),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // BACK BUTTON
                       Align(
                         alignment: Alignment.centerLeft,
                         child: IconButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
+                          onPressed: () => Navigator.pop(context),
                           icon: const Icon(
                             Icons.arrow_back,
                             color: Colors.white70,
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 5),
-
-                      // LOGO
                       Center(
                         child: Container(
                           height: 90,
@@ -325,9 +301,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 18),
-
                       const Text(
                         'FOOTVISION AI',
                         textAlign: TextAlign.center,
@@ -338,9 +312,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color: Colors.white,
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       const Text(
                         'AI-POWERED FOOTBALL ANALYTICS',
                         textAlign: TextAlign.center,
@@ -351,23 +323,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-
                       const SizedBox(height: 35),
-
-                      // REGISTER CARD
                       Container(
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
                           color: card.withOpacity(0.85),
-                          borderRadius:
-                              BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(
                             color: Colors.white.withOpacity(0.07),
                           ),
                         ),
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.stretch,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const Text(
                               'Create Account',
@@ -377,9 +344,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-
                             const SizedBox(height: 9),
-
                             const Text(
                               'Join FootVision AI and analyse the game.',
                               style: TextStyle(
@@ -387,20 +352,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 fontSize: 13,
                               ),
                             ),
-
                             const SizedBox(height: 28),
 
-                            // FULL NAME
                             fieldLabel('Full Name'),
                             const SizedBox(height: 10),
-
                             TextField(
                               controller: nameController,
-                              textCapitalization:
-                                  TextCapitalization.words,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ),
+                              textCapitalization: TextCapitalization.words,
+                              style: const TextStyle(color: Colors.white),
                               decoration: fieldDecoration(
                                 'Enter your full name',
                                 Icons.person_outline,
@@ -408,18 +367,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
 
                             const SizedBox(height: 20),
-
-                            // EMAIL
                             fieldLabel('Email Address'),
                             const SizedBox(height: 10),
-
                             TextField(
                               controller: emailController,
-                              keyboardType:
-                                  TextInputType.emailAddress,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ),
+                              keyboardType: TextInputType.emailAddress,
+                              style: const TextStyle(color: Colors.white),
                               decoration: fieldDecoration(
                                 'Enter your email',
                                 Icons.email_outlined,
@@ -427,17 +380,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
 
                             const SizedBox(height: 20),
-
-                            // PASSWORD
                             fieldLabel('Password'),
                             const SizedBox(height: 10),
-
                             TextField(
                               controller: passwordController,
                               obscureText: hidePassword,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ),
+                              style: const TextStyle(color: Colors.white),
                               decoration: fieldDecoration(
                                 'Create a password',
                                 Icons.lock_outline,
@@ -451,8 +399,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                   onPressed: () {
                                     setState(() {
-                                      hidePassword =
-                                          !hidePassword;
+                                      hidePassword = !hidePassword;
                                     });
                                   },
                                 ),
@@ -460,18 +407,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
 
                             const SizedBox(height: 20),
-
-                            // CONFIRM PASSWORD
                             fieldLabel('Confirm Password'),
                             const SizedBox(height: 10),
-
                             TextField(
-                              controller:
-                                  confirmPasswordController,
+                              controller: confirmPasswordController,
                               obscureText: hideConfirmPassword,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ),
+                              style: const TextStyle(color: Colors.white),
                               decoration: fieldDecoration(
                                 'Confirm your password',
                                 Icons.lock_outline,
@@ -494,32 +435,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
 
                             const SizedBox(height: 30),
-
-                            // CREATE ACCOUNT BUTTON
                             SizedBox(
                               height: 56,
                               child: ElevatedButton(
-                                onPressed:
-                                    isLoading ? null : register,
+                                onPressed: isLoading ? null : register,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: green,
                                   disabledBackgroundColor:
                                       green.withOpacity(0.5),
                                   foregroundColor: Colors.black,
                                   elevation: 5,
-                                  shadowColor:
-                                      green.withOpacity(0.25),
+                                  shadowColor: green.withOpacity(0.25),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                        BorderRadius.circular(15),
+                                    borderRadius: BorderRadius.circular(15),
                                   ),
                                 ),
                                 child: isLoading
                                     ? const SizedBox(
                                         height: 23,
                                         width: 23,
-                                        child:
-                                            CircularProgressIndicator(
+                                        child: CircularProgressIndicator(
                                           color: Colors.black,
                                           strokeWidth: 2.5,
                                         ),
@@ -532,8 +467,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                             'CREATE ACCOUNT',
                                             style: TextStyle(
                                               fontSize: 15,
-                                              fontWeight:
-                                                  FontWeight.bold,
+                                              fontWeight: FontWeight.bold,
                                               letterSpacing: 1,
                                             ),
                                           ),
@@ -545,11 +479,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
 
                             const SizedBox(height: 22),
-
-                            // LOGIN NAVIGATION
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const Flexible(
                                   child: Text(
@@ -583,9 +514,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 25),
-
                       const Text(
                         'TRACK  •  ANALYSE  •  IMPROVE',
                         textAlign: TextAlign.center,
